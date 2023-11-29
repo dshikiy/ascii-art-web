@@ -20,17 +20,17 @@ cd /path/to/ascii-art-web
 go run .
 ```
 
-The program will start, and you should see output indicating that the web server is running.
+    The program will start, and you should see output indicating that the web server is running.
 
 2. Accessing the Web Page
-Open your web browser.
-Enter the following URL in the address bar:
-http://localhost:8080
-Press Enter.
+    Open your web browser.
+    Enter the following URL in the address bar:
+    http://localhost:8080
+    Press Enter.
 
-You should now see the ASCII Art web page with the generated art.
+    You should now see the ASCII Art web page with the generated art.
 
 3. Stopping the Program
-To stop the program, go back to the terminal and press Ctrl + C.
+    To stop the program, go back to the terminal and press Ctrl + C.
 
 That's it! You've successfully run the ascii-art-web program and viewed the results in your web browser.
