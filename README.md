@@ -20,7 +20,7 @@ cd /path/to/ascii-art-web
 go run .
 ```
 
-    The program will start, and you should see output indicating that the web server is running.
+The program will start, and you should see output indicating that the web server is running.
 
 2. Accessing the Web Page
     Open your web browser.
