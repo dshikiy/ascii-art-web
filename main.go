@@ -6,6 +6,7 @@ import (
 	"html/template"
 	"log"
 	"net/http"
+	"strings"
 )
 
 type ExecOutput struct {
@@ -27,48 +28,12 @@ func internalServerError(w http.ResponseWriter, r *http.Request) {
 	t, _ := template.ParseFiles("error/500.html")
 	err := t.Execute(w, nil)
 	if err != nil {
-		log.Fatal(err)
+		log.Println("Error executing 500 template:", err)
 	}
 }
 
 func Handler(w http.ResponseWriter, r *http.Request) {
-	if r.URL.Path == "/" {
-		switch r.Method {
-		case "GET":
-			t, err := template.ParseFiles("index.html")
-			if err != nil {
-				internalServerError(w, r)
-			}
-			t.Execute(w, nil)
-		case "POST":
-			r.ParseForm()
-			if !ValidAscii(r.Form.Get("input")) {
-				w.WriteHeader(http.StatusBadRequest)
-				t, err := template.ParseFiles("error/400.html")
-				if err != nil {
-					internalServerError(w, r)
-				}
-				t.Execute(w, nil)
-			} else {
-				output, status := ascii.AsciiOutput(r.Form["input"][0], r.Form["font"][0])
-				log.Printf("method: %v / font: %v / input: %v / statuscode: %v\n", r.Method, r.Form["font"][0], r.Form["input"][0], status)
-				if status == 500 {
-					internalServerError(w, r)
-				} else {
-					ex := ExecOutput{
-						In:  r.Form["input"][0],
-						Out: output,
-					}
-					t, err := template.ParseFiles("index.html")
-					if err != nil {
-						internalServerError(w, r)
-						return
-					}
-					t.Execute(w, ex)
-				}
-			}
-		}
-	} else {
+	if r.URL.Path != "/" {
 		w.WriteHeader(http.StatusNotFound)
 		t, err := template.ParseFiles("error/404.html")
 		if err != nil {
@@ -76,30 +41,71 @@ func Handler(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		t.Execute(w, nil)
+		return
+	}
+
+	switch r.Method {
+	case "GET":
+		t, err := template.ParseFiles("index.html")
+		if err != nil {
+			internalServerError(w, r)
+			return
+		}
+		t.Execute(w, nil)
+
+	case "POST":
+		err := r.ParseForm()
+		if err != nil {
+			internalServerError(w, r)
+			return
+		}
+
+		input := r.Form.Get("input")
+		font := r.Form.Get("font")
+
+		input = strings.ReplaceAll(input, "\\n", "\n")
+
+		if !ValidAscii(input) {
+			w.WriteHeader(http.StatusBadRequest)
+			t, err := template.ParseFiles("error/400.html")
+			if err != nil {
+				internalServerError(w, r)
+				return
+			}
+			t.Execute(w, nil)
+			return
+		}
+
+		output, status := ascii.AsciiOutput(input, font)
+		log.Printf("method: %v / font: %v / input: %q / statuscode: %v\n", r.Method, font, input, status)
+
+		if status == 500 {
+			internalServerError(w, r)
+			return
+		}
+
+		ex := ExecOutput{
+			In:  input,
+			Out: output,
+		}
+
+		t, err := template.ParseFiles("index.html")
+		if err != nil {
+			internalServerError(w, r)
+			return
+		}
+		t.Execute(w, ex)
+	default:
+		http.Error(w, "Method not allowed", http.StatusMethodNotAllowed)
 	}
 }
 
-// func Openbrowser(zz string) {
-// 	var err error
-// 	switch runtime.GOOS {
-// 	case "windows":
-// 		err = exec.Command("rundll132", "url.dll,FileProtocolHandler", zz).Start()
-
-// 	case "linux":
-// 		err = exec.Command("xdg-open", zz).Start()
-// 	}
-// 	if err != nil {
-// 		log.Fatal(err)
-// 	}
-// }
-
 func main() {
-	log.Println("server is starting...")
+	log.Println("Server is starting on port 8080...")
 	http.HandleFunc("/", Handler)
 	http.Handle("/static/", http.StripPrefix("/static/", http.FileServer(http.Dir("./static"))))
 
-	fmt.Println("Server up at port 8080\nhttp status :", http.StatusOK)
-	//Openbrowser("http.localhost:8080")
+	fmt.Println("Server up at port 8080\nHTTP status:", http.StatusOK)
 	err := http.ListenAndServe(":8080", nil)
 	if err != nil {
 		log.Fatal(err)

@@ -6,20 +6,16 @@ import (
 	"strings"
 )
 
-type Ascii struct {
-	Input string
-	Font  string
-}
-
 func CreateOutput(output, file []byte, word string, m int) []byte {
 	if m == 8 {
 		return output
 	}
 
-	for j, n := 0, len(word); j < n; j++ {
+	for j := 0; j < len(word); j++ {
 		numOfNl := 0
 		a := int(word[j]-32)*9 + 2 + m
-		for i, l := 0, len(file); i < l; i++ {
+
+		for i := 0; i < len(file); i++ {
 			if file[i] == 13 {
 				continue
 			}
@@ -32,23 +28,27 @@ func CreateOutput(output, file []byte, word string, m int) []byte {
 			}
 		}
 	}
+
 	output = append(output, '\n')
 	return CreateOutput(output, file, word, m+1)
 }
 
 func AsciiOutput(input, font string) (string, int) {
-	var (
-		wordsArr []string
-		output   []byte
-		index    int
-	)
 	file, err := ioutil.ReadFile("./banners/" + font + ".txt")
 	if err != nil {
 		return "", http.StatusInternalServerError
 	}
-	wordsArr = strings.Split(input, "\n")
-	for _, word := range wordsArr {
-		output = CreateOutput(output, file, word, index)
+
+	lines := strings.Split(input, "\n")
+
+	var output []byte
+	for _, line := range lines {
+		if line == "" {
+			output = append(output, '\n')
+			continue
+		}
+		output = CreateOutput(output, file, line, 0)
 	}
+
 	return string(output), http.StatusOK
 }

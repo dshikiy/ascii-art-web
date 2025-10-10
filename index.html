@@ -1,6 +1,6 @@
-
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -8,43 +8,153 @@
     <title>ascii-art-web</title>
     <link rel="stylesheet" href="static/main.css" type="text/css" />
     <link rel="shortcut icon" href="#">
+    <style>
+        .font-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin: 10px 0;
+        }
+        
+        .font-btn {
+            padding: 8px 16px;
+            border: 2px solid #ccc;
+            background: white;
+            cursor: pointer;
+            border-radius: 4px;
+        }
+        
+        .font-btn:hover {
+            background: #f0f0f0;
+            border-color: #888;
+        }
+        
+        .font-btn.active {
+            background: #007bff;
+            color: white;
+            border-color: #007bff;
+        }
+        
+        .hidden-input {
+            display: none;
+        }
+        
+        .output-container {
+            background: rgba(255, 255, 255, 0.95);
+            border: 2px solid #a59cf7;
+            border-radius: 8px;
+            padding: 20px;
+            margin: 20px auto;
+            max-width: 90%;
+            min-height: 150px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        .output {
+            color: #000000;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            line-height: 1.2;
+            margin: 0;
+            white-space: pre;
+            text-align: center;
+            background: transparent;
+            border: none;
+            overflow-x: auto;
+            overflow-y: auto;
+            max-height: 500px;
+            display: block;
+            width: 100%;
+        }
+        
+        .output:empty::before {
+            content: "Your ASCII art will appear here...";
+            color: #666;
+            font-style: italic;
+            white-space: normal;
+        }
+        
+        .form-output {
+            margin: 20px 0;
+            width: 100%;
+        }
+        
+        .output::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        
+        .output::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 4px;
+        }
+        
+        .output::-webkit-scrollbar-thumb {
+            background: #a59cf7;
+            border-radius: 4px;
+        }
+        
+        .output::-webkit-scrollbar-thumb:hover {
+            background: #8a7ef0;
+        }
+    </style>
 </head>
-    <body>
-        <h1>Text To ascii</h1>
-        <main>
-            <form action="/" class="input-area" method="POST">
-               <textarea name="input" cols="50" rows="8"></textarea>
-            <br> <br>
-            <h4>Select banner style and color</h4>
-                <select name="font" class="cursor">.html
-                    <option value="standard">Standard</option>
-                    <option value="thinkertoy">Thinkertoy</option>
-                    <option value="shadow">Shadow</option>
-                </select>
-            <!-- <br> <br>
-                 <select name="docType" class="cursor">.html
-                    <option value="white">White</option>
-                    <option value="Red">Red</option>
-                    <option value="blue">Blue</option>
-                </select>  -->
-                <br> <br>
-                <input type="submit" value="Start" class="cursor">
-            </form>
 
-            <article class="form-output">
-                <section class="out">
+<body>
+    <img src="/static/images/logo.png" alt="Logo" class="logo">
+
+    <h1>ASCII text</h1>
+    <main>
+        <form action="/" class="input-area" method="POST">
+            <textarea name="input" cols="50" rows="8"></textarea>
+            <br><br>
+
+            <h4>Select banner style</h4>
+            <div class="font-buttons">
+                <button type="button" class="font-btn cursor active" data-font="standard">Standard</button>
+                <button type="button" class="font-btn cursor" data-font="thinkertoy">Thinkertoy</button>
+                <button type="button" class="font-btn cursor" data-font="shadow">Shadow</button>
+            </div>
+
+            <input type="hidden" name="font" id="selectedFont" value="standard">
+
+            <br>
+            <input type="submit" value="Start" class="cursor">
+        </form>
+
+        <article class="form-output">
+            <section class="out">
+                <div class="output-container">
                     <pre class="output">{{.Out}}</pre>
-                </section>
-            </article>
+                </div>
+            </section>
+        </article>
 
-            <footer class="footer">
-                <p>&copy; 
-                    <a href="https://github.com/salam-github" target="blank"> ssalami</a> &
-                    <a href="https://01.gritlab.ax/git/bluesaint" target="blank">el0880</a>  &
-                    <a href="https://01.gritlab.ax/git/bluesaint" target="blank">tathienbao</a>  2022
-                    <a href="https://gritlab.ax" target="blank"> @Grit:lab</a>
-                </p>
-            </footer>
-            </main>
-    </body>
+        <footer class="footer">
+            <p>&copy;
+                <a href="https://music.youtube.com/playlist?list=PLX2bskS6ZMvWtKUUDmbdk6HujTKmAORLi&si=Gvo-u6gTWE4-xqAF" target="blank">My PlayList |</a>
+                <a href="https://01yessenov.yu.edu.kz/git/nsungat" target="blank"> nsungat |</a>
+                <a href="https://01yessenov.yu.edu.kz/git/dshikhiy" target="blank"> dshikhiy</a>
+            </p>
+        </footer>
+    </main>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const fontButtons = document.querySelectorAll('.font-btn');
+            const selectedFontInput = document.getElementById('selectedFont');
+
+            fontButtons.forEach(button => {
+                button.addEventListener('click', function() {
+                    fontButtons.forEach(btn => btn.classList.remove('active'));
+
+                    this.classList.add('active');
+
+                    selectedFontInput.value = this.getAttribute('data-font');
+                });
+            });
+        });
+    </script>
+</body>
+
 </html>
