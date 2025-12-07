@@ -147,7 +147,7 @@
             fontButtons.forEach(button => {
                 button.addEventListener('click', function() {
                     fontButtons.forEach(btn => btn.classList.remove('active'));
-
+                    n
                     this.classList.add('active');
 
                     selectedFontInput.value = this.getAttribute('data-font');
